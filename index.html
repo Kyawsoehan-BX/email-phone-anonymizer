@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Email & Phone Anonymizer Tool By K — iOS Edition</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Phosphor Icons for crisp iOS-grade iconography -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <style>
+    /* Authentic iOS Typography & Root Variables */
+    :root {
+      --ios-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+      --glass-bg: rgba(255, 255, 255, 0.14);
+      --glass-bg-heavy: rgba(24, 26, 36, 0.48);
+      --glass-border: rgba(255, 255, 255, 0.28);
+      --glass-highlight: inset 0 1px 1px rgba(255, 255, 255, 0.42);
+      --ios-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --ios-ease: cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: var(--ios-font);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: #ffffff;
+      background-color: #0b0e1a;
+      overflow-x: hidden;
+      position: relative;
+      transition: background-color 0.4s ease, color 0.4s ease;
+    }
+
+    /* Dynamic iOS Wallpaper Mesh Gradient & Ambient Floating Orbs */
+    .ios-wallpaper {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(circle at 15% 18%, rgba(88, 86, 214, 0.85) 0%, transparent 48%),
+        radial-gradient(circle at 85% 22%, rgba(255, 55, 95, 0.72) 0%, transparent 45%),
+        radial-gradient(circle at 75% 82%, rgba(10, 132, 255, 0.85) 0%, transparent 52%),
+        radial-gradient(circle at 20% 85%, rgba(255, 159, 10, 0.65) 0%, transparent 48%),
+        linear-gradient(135deg, #0d1025 0%, #181336 50%, #0b192c 100%);
+      filter: saturate(1.2);
+      transition: background 0.45s ease, filter 0.45s ease;
+    }
+
+    /* Authentic iOS Light Mode Theme Overrides */
+    body.light-mode {
+      color: #1c1c1e;
+      background-color: #eef2f9;
+    }
+
+    body.light-mode .ios-wallpaper {
+      background:
+        radial-gradient(circle at 15% 18%, rgba(130, 177, 255, 0.65) 0%, transparent 50%),
+        radial-gradient(circle at 85% 22%, rgba(255, 168, 194, 0.6) 0%, transparent 48%),
+        radial-gradient(circle at 75% 82%, rgba(128, 222, 234, 0.65) 0%, transparent 52%),
+        radial-gradient(circle at 20% 85%, rgba(255, 213, 153, 0.6) 0%, transparent 50%),
+        linear-gradient(135deg, #f2f5fc 0%, #e4ebf7 50%, #edf3fb 100%);
+      filter: saturate(1.05);
+    }
+
+    body.light-mode .ambient-orb {
+      opacity: 0.35;
+    }
+
+    body.light-mode .ios-glass-card {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow:
+        0 18px 40px -12px rgba(15, 23, 42, 0.12),
+        inset 0 1px 1px rgba(255, 255, 255, 0.9);
+    }
+
+    body.light-mode .ios-glass-subcard {
+      background: rgba(255, 255, 255, 0.62);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    body.light-mode .ios-dock {
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow:
+        0 20px 42px rgba(15, 23, 42, 0.14),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.95);
+    }
+
+    body.light-mode .ios-segmented {
+      background: rgba(118, 118, 128, 0.14);
+      border-color: rgba(0, 0, 0, 0.06);
+    }
+
+    body.light-mode .ios-seg-btn {
+      color: rgba(28, 28, 30, 0.68);
+    }
+
+    body.light-mode .ios-seg-btn.active {
+      color: #000000;
+    }
+
+    body.light-mode .ios-seg-pill {
+      background: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+
+    body.light-mode .ios-slider {
+      background-color: rgba(120, 120, 128, 0.24);
+    }
+
+    body.light-mode .ios-squircle.active-app::after {
+      border-color: #007aff;
+      box-shadow: 0 0 14px rgba(0, 122, 255, 0.45);
+    }
+
+    /* Map white utility text & inputs to crisp dark ink in Light Mode */
+    body.light-mode .text-white { color: #1c1c1e !important; }
+    body.light-mode .text-white\/90 { color: rgba(28, 28, 30, 0.9) !important; }
+    body.light-mode .text-white\/80 { color: rgba(28, 28, 30, 0.8) !important; }
+    body.light-mode .text-white\/75 { color: rgba(28, 28, 30, 0.75) !important; }
+    body.light-mode .text-white\/70 { color: rgba(28, 28, 30, 0.7) !important; }
+    body.light-mode .text-white\/65 { color: rgba(28, 28, 30, 0.65) !important; }
+    body.light-mode .text-white\/60 { color: rgba(28, 28, 30, 0.62) !important; }
+    body.light-mode .text-white\/55 { color: rgba(28, 28, 30, 0.55) !important; }
+    body.light-mode .group:hover .group-hover\:text-white { color: #000000 !important; }
+
+    /* Keep text inside colorful squircles, badges, and Dynamic Island pure white */
+    body.light-mode .ios-squircle,
+    body.light-mode .ios-squircle i,
+    body.light-mode .ios-badge,
+    body.light-mode .dynamic-island #islandText,
+    body.light-mode .bg-emerald-500,
+    body.light-mode .bg-emerald-500 i,
+    body.light-mode .bg-emerald-500 span {
+      color: #ffffff !important;
+    }
+
+    body.light-mode textarea {
+      background: rgba(255, 255, 255, 0.78) !important;
+      border-color: rgba(0, 0, 0, 0.1) !important;
+      color: #1c1c1e !important;
+    }
+
+    body.light-mode textarea::placeholder {
+      color: rgba(60, 60, 67, 0.45) !important;
+    }
+
+    body.light-mode #outputText {
+      color: #065f46 !important;
+      background: rgba(236, 253, 245, 0.72) !important;
+    }
+
+    body.light-mode #customMaskChar {
+      background: rgba(255, 255, 255, 0.85) !important;
+      border-color: rgba(0, 0, 0, 0.14) !important;
+      color: #1c1c1e !important;
+    }
+
+    body.light-mode .bg-white\/10,
+    body.light-mode .bg-white\/15 {
+      background-color: rgba(0, 0, 0, 0.06) !important;
+      border-color: rgba(0, 0, 0, 0.08) !important;
+    }
+
+    body.light-mode .hover\:bg-white\/25:hover {
+      background-color: rgba(0, 0, 0, 0.11) !important;
+    }
+
+    body.light-mode .border-white\/15,
+    body.light-mode .border-white\/20 {
+      border-color: rgba(0, 0, 0, 0.08) !important;
+    }
+
+    body.light-mode .bg-sky-500\/20 {
+      background-color: rgba(14, 165, 233, 0.14) !important;
+    }
+    body.light-mode .bg-emerald-500\/20 {
+      background-color: rgba(16, 185, 129, 0.14) !important;
+    }
+    body.light-mode .text-sky-400 { color: #0284c7 !important; }
+    body.light-mode .text-emerald-400,
+    body.light-mode .text-emerald-300 { color: #059669 !important; }
+    body.light-mode .text-amber-300 { color: #d97706 !important; }
+    body.light-mode .text-blue-300 { color: #2563eb !important; }
+    body.light-mode .text-purple-300 { color: #7c3aed !important; }
+    body.light-mode .text-pink-300 { color: #db2777 !important; }
+
+    .ambient-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(75px);
+      z-index: -1;
+      opacity: 0.55;
+      pointer-events: none;
+      animation: orbDrift 18s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 360px;
+      height: 360px;
+      background: #5e5ce6;
+      top: -60px;
+      left: -80px;
+      animation-delay: 0s;
+    }
+
+    .orb-2 {
+      width: 320px;
+      height: 320px;
+      background: #ff375f;
+      bottom: 8%;
+      right: -60px;
+      animation-delay: -5s;
+    }
+
+    .orb-3 {
+      width: 280px;
+      height: 280px;
+      background: #30d158;
+      top: 42%;
+      left: 48%;
+      opacity: 0.22;
+      animation-delay: -10s;
+    }
+
+    @keyframes orbDrift {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(35px, -25px) scale(1.08); }
+      100% { transform: translate(-20px, 30px) scale(0.95); }
+    }
+
+    /* Frosted iOS Glassmorphism Panels */
+    .ios-glass-card {
+      background: rgba(22, 25, 38, 0.44);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow:
+        0 20px 45px -12px rgba(0, 0, 0, 0.48),
+        inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      border-radius: 28px;
+      transition: transform 0.35s var(--ios-ease), border-color 0.3s ease;
+    }
+
+    .ios-glass-subcard {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      border-radius: 20px;
+    }
+
+    /* iOS Floating Dock Container */
+    .ios-dock {
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(32px) saturate(190%);
+      -webkit-backdrop-filter: blur(32px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow:
+        0 24px 48px rgba(0, 0, 0, 0.42),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.48);
+      border-radius: 34px;
+    }
+
+    /* Floating Squircle App Icons */
+    .squircle-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      user-select: none;
+      animation: iconFloat 4.6s ease-in-out infinite;
+    }
+
+    /* Staggered floating animation delays so every icon gently bobs organically */
+    .squircle-wrapper:nth-child(1) { animation-delay: 0.0s; }
+    .squircle-wrapper:nth-child(2) { animation-delay: 0.75s; }
+    .squircle-wrapper:nth-child(3) { animation-delay: 1.5s; }
+    .squircle-wrapper:nth-child(4) { animation-delay: 2.25s; }
+
+    @keyframes iconFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .squircle-wrapper:hover {
+      animation-play-state: paused;
+    }
+
+    .ios-squircle {
+      position: relative;
+      width: 60px;
+      height: 60px;
+      border-radius: 22.5%; /* Authentic iOS App Icon Squircle curvature */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 27px;
+      color: #ffffff;
+      box-shadow:
+        0 10px 22px -4px rgba(0, 0, 0, 0.45),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.55),
+        inset 0 -2px 4px rgba(0, 0, 0, 0.22);
+      transition: transform 0.38s var(--ios-spring), box-shadow 0.3s ease, filter 0.25s ease;
+    }
+
+    .squircle-wrapper:hover .ios-squircle {
+      transform: translateY(-6px) scale(1.14);
+      box-shadow:
+        0 18px 28px -4px rgba(0, 0, 0, 0.55),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.7);
+      filter: brightness(1.08);
+    }
+
+    .squircle-wrapper:active .ios-squircle {
+      transform: scale(0.92);
+      transition: transform 0.12s ease;
+    }
+
+    /* Active State Ring around Squircle */
+    .ios-squircle.active-app::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 26%;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 0 14px rgba(255, 255, 255, 0.45);
+      pointer-events: none;
+    }
+
+    /* iOS Notification Badge */
+    .ios-badge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ff453a 0%, #ff2d55 100%);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      transition: transform 0.3s var(--ios-spring), opacity 0.25s ease;
+    }
+
+    .ios-badge.hidden-badge {
+      transform: scale(0);
+      opacity: 0;
+    }
+
+    /* Dynamic Island Pill */
+    .dynamic-island {
+      background: #050507;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      min-width: 148px;
+      max-width: 92vw;
+      height: 36px;
+      padding: 0 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      transition: all 0.45s var(--ios-spring);
+      cursor: pointer;
+    }
+
+    .dynamic-island.expanded {
+      min-width: 280px;
+      height: 44px;
+      padding: 0 18px;
+      border-color: rgba(255, 255, 255, 0.25);
+      box-shadow:
+        0 14px 34px rgba(0, 0, 0, 0.65),
+        0 0 22px rgba(48, 209, 88, 0.25);
+    }
+
+    /* Authentic iOS Toggle Switch */
+    .ios-switch {
+      position: relative;
+      display: inline-block;
+      width: 50px;
+      height: 30px;
+      flex-shrink: 0;
+    }
+
+    .ios-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .ios-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: rgba(255, 255, 255, 0.22);
+      transition: background-color 0.3s ease;
+      border-radius: 34px;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+
+    .ios-slider::before {
+      position: absolute;
+      content: "";
+      height: 26px;
+      width: 26px;
+      left: 2px;
+      bottom: 2px;
+      background-color: #ffffff;
+      transition: transform 0.34s var(--ios-spring);
+      border-radius: 50%;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .ios-switch input:checked + .ios-slider {
+      background-color: #34c759;
+    }
+
+    .ios-switch input:checked + .ios-slider::before {
+      transform: translateX(20px);
+    }
+
+    /* iOS Segmented Control */
+    .ios-segmented {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: rgba(0, 0, 0, 0.32);
+      padding: 3px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .ios-seg-btn {
+      position: relative;
+      z-index: 2;
+      padding: 7px 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.72);
+      border-radius: 10px;
+      transition: color 0.25s ease;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ios-seg-btn.active {
+      color: #ffffff;
+    }
+
+    .ios-seg-pill {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 3px;
+      width: calc(25% - 3px);
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(12px);
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: transform 0.36s var(--ios-spring);
+      z-index: 1;
+    }
+
+    /* Custom Scrollbar for Textareas */
+    textarea::-webkit-scrollbar {
+      width: 6px;
+    }
+    textarea::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    textarea::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+    }
+    textarea::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.38);
+    }
+
+    /* Gradient Presets for Squircle Icons */
+    .grad-shield { background: linear-gradient(180deg, #32ade6 0%, #007aff 100%); }
+    .grad-paste { background: linear-gradient(180deg, #bf5af2 0%, #8944ab 100%); }
+    .grad-copy { background: linear-gradient(180deg, #30d158 0%, #00a86b 100%); }
+    .grad-clear { background: linear-gradient(180deg, #ff453a 0%, #d70015 100%); }
+
+    /* Custom Background Photo Overlay & Wallpaper Presets */
+    .custom-bg-photo {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease, background-image 0.4s ease;
+    }
+
+    .custom-bg-photo.active {
+      opacity: 1;
+    }
+
+    .custom-bg-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: rgba(10, 14, 26, 0.34);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.4s ease, background 0.35s ease;
+    }
+
+    .custom-bg-scrim.active {
+      opacity: 1;
+    }
+
+    body.light-mode .custom-bg-scrim {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .wallpaper-swatch {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      transition: transform 0.28s var(--ios-spring), border-color 0.2s ease, box-shadow 0.2s ease;
+      cursor: pointer;
+    }
+
+    .wallpaper-swatch:hover {
+      transform: scale(1.1);
+    }
+
+    .wallpaper-swatch.selected {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 2px #007aff, 0 6px 14px rgba(0, 0, 0, 0.35);
+      transform: scale(1.06);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-blue-500/40 selection:text-white">
+  <!-- Dynamic iOS Wallpaper, Custom Photo Layer & Ambient Orbs -->
+  <div id="iosWallpaper" class="ios-wallpaper"></div>
+  <div id="customBgPhoto" class="custom-bg-photo"></div>
+  <div id="customBgScrim" class="custom-bg-scrim"></div>
+  <div class="ambient-orb orb-1"></div>
+  <div class="ambient-orb orb-2"></div>
+  <div class="ambient-orb orb-3"></div>
+
+  <!-- Main App Shell -->
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 sm:py-6 flex flex-col gap-5">
+
+    <!-- Clean Dynamic Island Header with Dark / Light Mode Toggle -->
+    <header class="sticky top-2 z-40 grid grid-cols-3 items-center px-2 py-1.5">
+      <div></div>
+
+      <!-- Center: Interactive Dynamic Island -->
+      <div class="flex justify-center">
+        <div id="dynamicIsland" class="dynamic-island" onclick="triggerIslandPulse()" title="Live Privacy Status">
+          <span id="islandDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] transition-all"></span>
+          <i id="islandIcon" class="ph-fill ph-shield-check text-emerald-400 text-base"></i>
+          <span id="islandText" class="text-xs sm:text-[13px] font-semibold tracking-tight text-white truncate">
+            Privacy Guard Ready
+          </span>
+        </div>
+      </div>
+
+      <!-- Right: iOS Appearance Switcher (Dark / Light Mode) -->
+      <div class="flex justify-end">
+        <button
+          type="button"
+          id="themeToggleBtn"
+          onclick="toggleThemeMode()"
+          aria-label="Toggle Dark and Light Mode"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 backdrop-blur-xl border border-white/25 text-xs font-semibold text-white shadow-lg transition cursor-pointer"
+        >
+          <i id="themeIcon" class="ph-fill ph-sun text-amber-300 text-sm"></i>
+          <span id="themeLabel" class="hidden sm:inline">Light Mode</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- App Title & Subtitle Hero -->
+    <section class="text-center px-2 pt-1">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-white/20 backdrop-blur-md text-xs font-medium text-white/90 mb-2 shadow-sm">
+        <i class="ph-fill ph-sparkle text-amber-300"></i>
+        <span>iOS Privacy Workspace</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-bold tracking-tight text-white drop-shadow-sm">
+        Email & Phone Anonymizer Tool <span class="text-white/75 font-medium">By K</span>
+      </h1>
+      <p class="text-xs sm:text-sm text-white/75 mt-1 max-w-xl mx-auto">
+        Clean iOS privacy workspace — automatically masks email addresses and phone numbers with <code class="text-white font-semibold">x</code>.
+      </p>
+    </section>
+
+    <!-- Simplified 4-Icon Floating iOS Dock -->
+    <section aria-label="Essential iOS Quick Action Icons" class="ios-dock p-4 sm:p-5 max-w-lg w-full mx-auto">
+      <div class="grid grid-cols-4 gap-3 sm:gap-5 justify-items-center">
+
+        <!-- 1. X-Mask Active Status -->
+        <button type="button" onclick="triggerIslandPulse()" class="squircle-wrapper group focus:outline-none">
+          <div id="icon-auto" class="ios-squircle grad-shield active-app">
+            <i class="ph-fill ph-shield-check"></i>
+            <span id="badge-total" class="ios-badge hidden-badge">0</span>
+          </div>
+          <span class="text-xs font-medium text-white/90 tracking-tight group-hover:text-white">X-Mask</span>
+        </button>
+
+        <!-- 2. Paste Input -->
+        <button type="button" onclick="pasteFromClipboard()" class="squircle-wrapper group focus:outline-none">
+          <div class="ios-squircle grad-paste">
+            <i class="ph-fill ph-clipboard-text"></i>
+          </div>
+          <span class="text-xs font-medium text-white/90 tracking-tight group-hover:text-white">Paste</span>
+        </button>
+
+        <!-- 3. Copy Output -->
+        <button type="button" onclick="copyAnonymizedOutput()" class="squircle-wrapper group focus:outline-none">
+          <div class="ios-squircle grad-copy">
+            <i class="ph-fill ph-copy"></i>
+          </div>
+          <span class="text-xs font-medium text-white/90 tracking-tight group-hover:text-white">Copy</span>
+        </button>
+
+        <!-- 4. Clear All -->
+        <button type="button" onclick="clearAllFields()" class="squircle-wrapper group focus:outline-none">
+          <div class="ios-squircle grad-clear">
+            <i class="ph-fill ph-trash"></i>
+          </div>
+          <span class="text-xs font-medium text-white/90 tracking-tight group-hover:text-white">Clear</span>
+        </button>
+
+      </div>
+    </section>
+
+    <!-- Main Dual Glass Cards: Input & Anonymized Output -->
+    <main class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+      <!-- Card 1: Input Text -->
+      <section class="ios-glass-card p-5 flex flex-col gap-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-blue-500/25 border border-blue-400/30 flex items-center justify-center text-blue-300">
+              <i class="ph-bold ph-text-align-left text-base"></i>
+            </div>
+            <div>
+              <h2 class="text-base font-semibold text-white leading-tight">Source Text</h2>
+              <p class="text-[11px] text-white/60">Paste raw logs, messages, or records</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onclick="loadSampleText()"
+            class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 border border-white/20 text-xs font-semibold text-white transition flex items-center gap-1.5 shadow-sm"
+          >
+            <i class="ph-bold ph-magic-wand text-amber-300"></i>
+            <span>Load Sample</span>
+          </button>
+        </div>
+
+        <div class="relative flex-1">
+          <textarea
+            id="inputText"
+            rows="7"
+            oninput="processAnonymization()"
+            placeholder="Type or paste text containing emails (e.g. hankyawsoe03@gmail.com) or phone numbers (09977751766)..."
+            class="w-full h-full min-h-[190px] p-4 rounded-2xl bg-black/25 border border-white/15 focus:border-blue-400/70 focus:bg-black/35 focus:outline-none text-sm sm:text-[15px] leading-relaxed text-white placeholder-white/40 resize-y transition"
+          ></textarea>
+        </div>
+
+        <!-- Input Footer Metrics -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-white/70 px-1">
+          <div class="flex items-center gap-3">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+              <strong id="detectedEmailCount" class="text-white font-semibold">0</strong> Emails
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <strong id="detectedPhoneCount" class="text-white font-semibold">0</strong> Phones
+            </span>
+          </div>
+          <span id="inputCharCount" class="text-white/55">0 chars</span>
+        </div>
+      </section>
+
+      <!-- Card 2: Anonymized Output -->
+      <section class="ios-glass-card p-5 flex flex-col gap-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-emerald-500/25 border border-emerald-400/30 flex items-center justify-center text-emerald-300">
+              <i class="ph-bold ph-shield-checkered text-base"></i>
+            </div>
+            <div>
+              <h2 class="text-base font-semibold text-white leading-tight">Anonymized Output</h2>
+              <p class="text-[11px] text-white/60">Real-time sanitized result ready to share</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onclick="copyAnonymizedOutput()"
+            class="px-3.5 py-1.5 rounded-full bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-xs font-semibold text-white transition flex items-center gap-1.5 shadow-md shadow-emerald-950/40"
+          >
+            <i class="ph-bold ph-copy"></i>
+            <span>Copy Result</span>
+          </button>
+        </div>
+
+        <div class="relative flex-1">
+          <textarea
+            id="outputText"
+            rows="7"
+            readonly
+            placeholder="Your sanitized text will appear here automatically..."
+            class="w-full h-full min-h-[190px] p-4 rounded-2xl bg-black/30 border border-white/15 focus:outline-none text-sm sm:text-[15px] leading-relaxed text-emerald-100 placeholder-white/35 resize-y cursor-text"
+          ></textarea>
+        </div>
+
+        <!-- Output Footer Status -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-white/70 px-1">
+          <span id="activeRuleSummary" class="inline-flex items-center gap-1.5 text-emerald-300 font-medium">
+            <i class="ph-fill ph-check-circle"></i>
+            <span>Masking Emails & Phones with "x"</span>
+          </span>
+          <span id="outputCharCount" class="text-white/55">0 chars</span>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Simplified iOS Control Toggles & Detected Preview -->
+    <section class="ios-glass-card p-5 sm:p-6 flex flex-col gap-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/15 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-purple-500/25 border border-purple-400/30 flex items-center justify-center text-purple-300">
+            <i class="ph-bold ph-sliders-horizontal text-base"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-semibold text-white">Masking Controls</h3>
+            <p class="text-xs text-white/60">Toggle email or phone masking with <code class="text-white/90">x</code></p>
+          </div>
+        </div>
+        <span class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-white/10 text-white/80 self-start sm:self-auto">
+          100% Local On-Device
+        </span>
+      </div>
+
+      <!-- 2 Clean Toggles: Email & Phone -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <!-- Toggle 1: Mask Emails -->
+        <div class="ios-glass-subcard p-3.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-sky-500/25 border border-sky-400/30 flex items-center justify-center text-sky-400 text-lg">
+              <i class="ph-fill ph-envelope-simple"></i>
+            </div>
+            <div>
+              <div class="text-sm font-semibold text-white">Mask Emails</div>
+              <div class="text-xs text-white/60">e.g. <code class="text-white/90">xxxxxxxxoe03@gmail.com</code></div>
+            </div>
+          </div>
+          <label class="ios-switch">
+            <input type="checkbox" id="toggleEmail" checked onchange="processAnonymization()" />
+            <span class="ios-slider"></span>
+          </label>
+        </div>
+
+        <!-- Toggle 2: Mask Phones -->
+        <div class="ios-glass-subcard p-3.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-emerald-500/25 border border-emerald-400/30 flex items-center justify-center text-emerald-400 text-lg">
+              <i class="ph-fill ph-phone"></i>
+            </div>
+            <div>
+              <div class="text-sm font-semibold text-white">Mask Phone Numbers</div>
+              <div class="text-xs text-white/60">e.g. <code class="text-white/90">09xxxxx1766</code></div>
+            </div>
+          </div>
+          <label class="ios-switch">
+            <input type="checkbox" id="togglePhone" checked onchange="processAnonymization()" />
+            <span class="ios-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Custom Background Picker Row -->
+      <div class="ios-glass-subcard p-3.5 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-amber-500/25 border border-amber-400/30 flex items-center justify-center text-amber-300 text-lg">
+              <i class="ph-fill ph-image"></i>
+            </div>
+            <div>
+              <div class="text-sm font-semibold text-white">Custom Background</div>
+              <div class="text-xs text-white/60">Pick a wallpaper preset, upload a photo, or paste image URL</div>
+            </div>
+          </div>
+
+          <!-- Preset Swatches + Upload + Reset -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              id="swatch-default"
+              onclick="selectWallpaperPreset('default')"
+              title="Default Mesh Wallpaper"
+              class="wallpaper-swatch selected"
+              style="background: linear-gradient(135deg, #5856d6, #ff375f, #0a84ff);"
+            ></button>
+            <button
+              type="button"
+              id="swatch-ocean"
+              onclick="selectWallpaperPreset('ocean')"
+              title="Deep Ocean Glow"
+              class="wallpaper-swatch"
+              style="background: linear-gradient(135deg, #0077b6, #00b4d8, #48cae4);"
+            ></button>
+            <button
+              type="button"
+              id="swatch-sunset"
+              onclick="selectWallpaperPreset('sunset')"
+              title="Warm Sunset Haze"
+              class="wallpaper-swatch"
+              style="background: linear-gradient(135deg, #ff5e62, #ff9966, #f7797d);"
+            ></button>
+            <button
+              type="button"
+              id="swatch-aurora"
+              onclick="selectWallpaperPreset('aurora')"
+              title="Mint Aurora"
+              class="wallpaper-swatch"
+              style="background: linear-gradient(135deg, #11998e, #38ef7d, #00b09b);"
+            ></button>
+
+            <label
+              for="bgFileInput"
+              class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 border border-white/20 text-xs font-semibold text-white transition flex items-center gap-1.5 cursor-pointer"
+            >
+              <i class="ph-bold ph-upload-simple text-sky-300"></i>
+              <span>Photo</span>
+            </label>
+            <input
+              type="file"
+              id="bgFileInput"
+              accept="image/*"
+              onchange="handleBackgroundFileUpload(event)"
+              class="hidden"
+            />
+
+            <button
+              type="button"
+              onclick="resetBackground()"
+              class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 border border-white/15 text-xs font-medium text-white/80 transition"
+              title="Reset Background"
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- Optional Image URL Input -->
+        <div class="flex flex-col sm:flex-row gap-2 pt-1">
+          <input
+            type="url"
+            id="bgUrlInput"
+            onkeydown="if(event.key==='Enter') applyBackgroundUrl()"
+            placeholder="Or paste an image URL (e.g. https://images.unsplash.com/...) and press Apply"
+            class="flex-1 px-3.5 py-2 rounded-xl bg-black/25 border border-white/15 focus:border-blue-400/70 focus:outline-none text-xs sm:text-sm text-white placeholder-white/40 transition"
+          />
+          <button
+            type="button"
+            onclick="applyBackgroundUrl()"
+            class="px-4 py-2 rounded-xl bg-blue-500/80 hover:bg-blue-500 active:scale-95 text-xs font-semibold text-white transition shrink-0"
+          >
+            Apply URL
+          </button>
+        </div>
+      </div>
+
+      <!-- Detected Entities Preview Pills (Before -> After) -->
+      <div id="detectedPreviewContainer" class="hidden flex-col gap-2 pt-1">
+        <div class="text-xs font-semibold uppercase tracking-wider text-white/65 px-1">
+          Detected Sensitive Entities (Before → After)
+        </div>
+        <div id="detectedChips" class="flex flex-wrap gap-2"></div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="text-center text-xs text-white/55 pb-2">
+      Email & Phone Anonymizer Tool By K • Clean iOS Edition
+    </footer>
+  </div>
+
+  <script>
+    // Application State
+    const appState = {
+      islandTimer: null,
+      isLightMode: false,
+      activePreset: 'default'
+    };
+
+    // Built-in iOS Wallpaper Presets
+    const wallpaperPresets = {
+      default: null,
+      ocean: 'radial-gradient(circle at 18% 20%, rgba(0, 180, 216, 0.85) 0%, transparent 50%), radial-gradient(circle at 82% 25%, rgba(3, 4, 94, 0.88) 0%, transparent 52%), radial-gradient(circle at 65% 82%, rgba(72, 202, 228, 0.78) 0%, transparent 50%), linear-gradient(135deg, #021124 0%, #062a4d 55%, #041c32 100%)',
+      sunset: 'radial-gradient(circle at 20% 20%, rgba(255, 94, 98, 0.85) 0%, transparent 50%), radial-gradient(circle at 82% 28%, rgba(255, 153, 102, 0.82) 0%, transparent 50%), radial-gradient(circle at 60% 82%, rgba(168, 85, 247, 0.65) 0%, transparent 52%), linear-gradient(135deg, #23112c 0%, #46193b 55%, #2a1226 100%)',
+      aurora: 'radial-gradient(circle at 15% 22%, rgba(56, 239, 125, 0.72) 0%, transparent 48%), radial-gradient(circle at 85% 20%, rgba(17, 153, 142, 0.82) 0%, transparent 50%), radial-gradient(circle at 70% 82%, rgba(59, 130, 246, 0.75) 0%, transparent 52%), linear-gradient(135deg, #072227 0%, #0b3b3c 55%, #071e2b 100%)'
+    };
+
+    // Select a Preset Gradient Wallpaper
+    function selectWallpaperPreset(presetName) {
+      const photoEl = document.getElementById('customBgPhoto');
+      const scrimEl = document.getElementById('customBgScrim');
+      const wallpaperEl = document.getElementById('iosWallpaper');
+
+      // Clear any custom photo layer
+      photoEl.style.backgroundImage = '';
+      photoEl.classList.remove('active');
+      scrimEl.classList.remove('active');
+
+      if (presetName === 'default' || !wallpaperPresets[presetName]) {
+        wallpaperEl.style.background = '';
+      } else {
+        wallpaperEl.style.background = wallpaperPresets[presetName];
+      }
+
+      appState.activePreset = presetName;
+      updateSelectedSwatch(presetName);
+      showDynamicIsland(`Wallpaper: ${presetName.charAt(0).toUpperCase() + presetName.slice(1)}`, 'ph-image', 'text-sky-400');
+    }
+
+    function updateSelectedSwatch(activeId) {
+      document.querySelectorAll('.wallpaper-swatch').forEach(el => {
+        el.classList.remove('selected');
+      });
+      const target = document.getElementById(`swatch-${activeId}`);
+      if (target) target.classList.add('selected');
+    }
+
+    // Apply Custom Image from Uploaded File
+    function handleBackgroundFileUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const imageUrl = e.target.result;
+        setCustomPhotoBackground(imageUrl, 'Custom Photo Applied');
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    // Apply Custom Image from URL Input
+    function applyBackgroundUrl() {
+      const urlInput = document.getElementById('bgUrlInput');
+      const rawUrl = urlInput.value.trim();
+      if (!rawUrl) {
+        showDynamicIsland('Paste an Image URL First', 'ph-warning-circle', 'text-amber-400');
+        return;
+      }
+
+      // Basic protocol guard for safe image URLs
+      const isSafeUrl = /^https?:\/\//i.test(rawUrl) || rawUrl.startsWith('data:image/');
+      if (!isSafeUrl) {
+        showDynamicIsland('Enter a Valid http(s) Image URL', 'ph-warning-circle', 'text-rose-400');
+        return;
+      }
+
+      const testImg = new Image();
+      testImg.onload = function () {
+        setCustomPhotoBackground(rawUrl, 'Custom Background Applied');
+      };
+      testImg.onerror = function () {
+        showDynamicIsland('Could Not Load Image URL', 'ph-warning-circle', 'text-rose-400');
+      };
+      testImg.src = rawUrl;
+    }
+
+    function setCustomPhotoBackground(url, labelText) {
+      const photoEl = document.getElementById('customBgPhoto');
+      const scrimEl = document.getElementById('customBgScrim');
+      photoEl.style.backgroundImage = `url("${url.replace(/"/g, '%22')}")`;
+      photoEl.classList.add('active');
+      scrimEl.classList.add('active');
+      updateSelectedSwatch('none');
+      showDynamicIsland(labelText, 'ph-image', 'text-emerald-400');
+    }
+
+    function resetBackground() {
+      document.getElementById('bgUrlInput').value = '';
+      selectWallpaperPreset('default');
+      showDynamicIsland('Wallpaper Reset to Default', 'ph-arrow-counter-clockwise', 'text-sky-400');
+    }
+
+    // Toggle iOS Dark Mode / Light Mode
+    function toggleThemeMode() {
+      appState.isLightMode = !appState.isLightMode;
+      document.body.classList.toggle('light-mode', appState.isLightMode);
+
+      const themeIcon = document.getElementById('themeIcon');
+      const themeLabel = document.getElementById('themeLabel');
+
+      if (appState.isLightMode) {
+        themeIcon.className = 'ph-fill ph-moon-stars text-indigo-600 text-sm';
+        themeLabel.textContent = 'Dark Mode';
+        showDynamicIsland('Appearance: Light Mode', 'ph-sun', 'text-amber-400');
+      } else {
+        themeIcon.className = 'ph-fill ph-sun text-amber-300 text-sm';
+        themeLabel.textContent = 'Light Mode';
+        showDynamicIsland('Appearance: Dark Mode', 'ph-moon-stars', 'text-sky-400');
+      }
+    }
+
+    // Dynamic Island Notification Controller
+    function showDynamicIsland(message, iconClass = 'ph-shield-check', colorClass = 'text-emerald-400') {
+      const island = document.getElementById('dynamicIsland');
+      const islandText = document.getElementById('islandText');
+      const islandIcon = document.getElementById('islandIcon');
+      const islandDot = document.getElementById('islandDot');
+
+      islandText.textContent = message;
+      islandIcon.className = `ph-fill ${iconClass} ${colorClass} text-base`;
+
+      // Sync dot color with notification state
+      if (colorClass.includes('rose') || colorClass.includes('red')) {
+        islandDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-400 shadow-[0_0_8px_#fb7185] transition-all';
+      } else if (colorClass.includes('amber')) {
+        islandDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24] transition-all';
+      } else if (colorClass.includes('sky') || colorClass.includes('blue')) {
+        islandDot.className = 'w-2.5 h-2.5 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8] transition-all';
+      } else {
+        islandDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] transition-all';
+      }
+
+      island.classList.add('expanded');
+      clearTimeout(appState.islandTimer);
+      appState.islandTimer = setTimeout(() => {
+        island.classList.remove('expanded');
+      }, 2800);
+    }
+
+    function triggerIslandPulse() {
+      const emails = document.getElementById('detectedEmailCount').textContent;
+      const phones = document.getElementById('detectedPhoneCount').textContent;
+      showDynamicIsland(`${emails} Emails & ${phones} Phones Masked`, 'ph-shield-check', 'text-emerald-400');
+    }
+
+    /**
+     * Email Masking Logic:
+     * Masks start of local part with 'x', preserving last 4 characters before '@'
+     * and keeping '@domain.com' intact.
+     * Example: hankyawsoe03@gmail.com -> xxxxxxxxoe03@gmail.com
+     */
+    function maskEmailAddress(email) {
+      const atIndex = email.indexOf('@');
+      if (atIndex === -1) return email;
+
+      const local = email.slice(0, atIndex);
+      const domain = email.slice(atIndex);
+
+      if (local.length > 4) {
+        return 'x'.repeat(local.length - 4) + local.slice(-4) + domain;
+      }
+      return 'x'.repeat(Math.max(1, local.length - 1)) + local.slice(-1) + domain;
+    }
+
+    /**
+     * Phone Number Masking Logic:
+     * Preserves first 2 digits and last 4 digits, replacing middle digits with 'x'.
+     * Example: 09977751766 -> 09xxxxx1766
+     */
+    function maskPhoneNumber(phone) {
+      const digitsOnly = phone.replace(/\D/g, '');
+      const totalDigits = digitsOnly.length;
+
+      if (totalDigits <= 6) {
+        return phone.replace(/\d/g, 'x');
+      }
+
+      let digitIndex = 0;
+      let maskedResult = '';
+
+      for (let i = 0; i < phone.length; i++) {
+        const ch = phone[i];
+        if (/\d/.test(ch)) {
+          if (digitIndex < 2 || digitIndex >= totalDigits - 4) {
+            maskedResult += ch;
+          } else {
+            maskedResult += 'x';
+          }
+          digitIndex++;
+        } else {
+          maskedResult += ch;
+        }
+      }
+
+      return maskedResult;
+    }
+
+    // Main Real-Time Anonymization Engine
+    function processAnonymization() {
+      const inputEl = document.getElementById('inputText');
+      const outputEl = document.getElementById('outputText');
+      const rawText = inputEl.value;
+
+      const maskEmails = document.getElementById('toggleEmail').checked;
+      const maskPhones = document.getElementById('togglePhone').checked;
+
+      // Robust Regex Patterns
+      const emailRegex = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g;
+      const phoneRegex = /(?:(?:\+|00)\d{1,3}[\s.-]?)?(?:\(?\d{2,4}\)?[\s.-]?)?\d{3,4}[\s.-]?\d{3,4}(?:[\s.-]?\d{2,4})?\b/g;
+
+      const detectedEmails = rawText.match(emailRegex) || [];
+      const rawPhoneMatches = rawText.match(phoneRegex) || [];
+      const detectedPhones = rawPhoneMatches.filter(candidate => {
+        const digitCount = (candidate.match(/\d/g) || []).length;
+        return digitCount >= 7 && digitCount <= 15;
+      });
+
+      // Update Counters & Floating Icon Badge
+      const emailCount = detectedEmails.length;
+      const phoneCount = detectedPhones.length;
+      const totalCount = emailCount + phoneCount;
+
+      document.getElementById('detectedEmailCount').textContent = emailCount;
+      document.getElementById('detectedPhoneCount').textContent = phoneCount;
+      document.getElementById('inputCharCount').textContent = `${rawText.length} chars`;
+
+      updateBadge('badge-total', totalCount);
+
+      // Update Active Rule Summary Text
+      const summaryEl = document.getElementById('activeRuleSummary');
+      if (maskEmails && maskPhones) {
+        summaryEl.innerHTML = `<i class="ph-fill ph-check-circle"></i><span>Masking Emails & Phones with "x"</span>`;
+      } else if (maskEmails) {
+        summaryEl.innerHTML = `<i class="ph-fill ph-envelope-simple"></i><span>Masking Emails Only with "x"</span>`;
+      } else if (maskPhones) {
+        summaryEl.innerHTML = `<i class="ph-fill ph-phone"></i><span>Masking Phones Only with "x"</span>`;
+      } else {
+        summaryEl.innerHTML = `<i class="ph-fill ph-pause-circle text-amber-300"></i><span class="text-amber-300">Masking Paused</span>`;
+      }
+
+      // Perform Replacement & Collect Before -> After Pairs
+      let result = rawText;
+      const entityPairs = [];
+
+      // Step 1: Replace Emails first using temporary placeholders
+      const emailPlaceholders = [];
+      result = result.replace(emailRegex, (match) => {
+        const replacement = maskEmails ? maskEmailAddress(match) : match;
+        if (maskEmails) {
+          entityPairs.push({ type: 'email', original: match, masked: replacement });
+        }
+        const token = `__EMAIL_TOKEN_${emailPlaceholders.length}__`;
+        emailPlaceholders.push(replacement);
+        return token;
+      });
+
+      // Step 2: Replace Phone Numbers
+      if (maskPhones) {
+        result = result.replace(phoneRegex, (match) => {
+          const digitCount = (match.match(/\d/g) || []).length;
+          if (digitCount < 7 || digitCount > 15) return match;
+          const replacement = maskPhoneNumber(match);
+          entityPairs.push({ type: 'phone', original: match.trim(), masked: replacement.trim() });
+          return replacement;
+        });
+      }
+
+      // Step 3: Restore Email Tokens
+      emailPlaceholders.forEach((val, idx) => {
+        result = result.replace(`__EMAIL_TOKEN_${idx}__`, val);
+      });
+
+      outputEl.value = result;
+      document.getElementById('outputCharCount').textContent = `${result.length} chars`;
+
+      // Render Detected Entity Before -> After Chips
+      renderDetectedChips(entityPairs);
+    }
+
+    function updateBadge(elementId, count) {
+      const badge = document.getElementById(elementId);
+      if (!badge) return;
+      badge.textContent = count > 99 ? '99+' : count;
+      if (count > 0) {
+        badge.classList.remove('hidden-badge');
+      } else {
+        badge.classList.add('hidden-badge');
+      }
+    }
+
+    function renderDetectedChips(entityPairs) {
+      const container = document.getElementById('detectedPreviewContainer');
+      const chipsEl = document.getElementById('detectedChips');
+      chipsEl.innerHTML = '';
+
+      if (entityPairs.length === 0) {
+        container.classList.add('hidden');
+        container.classList.remove('flex');
+        return;
+      }
+
+      container.classList.remove('hidden');
+      container.classList.add('flex');
+
+      entityPairs.slice(0, 12).forEach(item => {
+        const chip = document.createElement('span');
+        if (item.type === 'email') {
+          chip.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-500/20 border border-sky-400/30 text-xs text-sky-100';
+          chip.innerHTML = `
+            <i class="ph-fill ph-envelope-simple text-sky-400"></i>
+            <span class="text-white/70">${escapeHtml(item.original)}</span>
+            <i class="ph-bold ph-arrow-right text-[10px] text-sky-300"></i>
+            <strong class="font-semibold text-white">${escapeHtml(item.masked)}</strong>
+          `;
+        } else {
+          chip.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-xs text-emerald-100';
+          chip.innerHTML = `
+            <i class="ph-fill ph-phone text-emerald-400"></i>
+            <span class="text-white/70">${escapeHtml(item.original)}</span>
+            <i class="ph-bold ph-arrow-right text-[10px] text-emerald-300"></i>
+            <strong class="font-semibold text-white">${escapeHtml(item.masked)}</strong>
+          `;
+        }
+        chipsEl.appendChild(chip);
+      });
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Clipboard & Sample Helpers
+    function loadSampleText() {
+      const sample = `Hello K,\n\nPlease verify the user account for hankyawsoe03@gmail.com and send the OTP confirmation to 09977751766.\n\nBackup contact details: +95 9 977 751 766 or support.team@company.org.`;
+      document.getElementById('inputText').value = sample;
+      processAnonymization();
+      showDynamicIsland('Sample Text Loaded', 'ph-sparkle', 'text-amber-300');
+    }
+
+    async function pasteFromClipboard() {
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text) {
+          document.getElementById('inputText').value = text;
+          processAnonymization();
+          showDynamicIsland('Pasted from Clipboard', 'ph-clipboard-text', 'text-sky-400');
+        } else {
+          showDynamicIsland('Clipboard is Empty', 'ph-warning-circle', 'text-amber-400');
+        }
+      } catch (err) {
+        document.getElementById('inputText').focus();
+        showDynamicIsland('Press Ctrl+V / Cmd+V to Paste', 'ph-keyboard', 'text-amber-300');
+      }
+    }
+
+    function copyAnonymizedOutput() {
+      const outputEl = document.getElementById('outputText');
+      if (!outputEl.value.trim()) {
+        showDynamicIsland('Nothing to Copy', 'ph-warning-circle', 'text-amber-400');
+        return;
+      }
+
+      outputEl.select();
+      outputEl.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showDynamicIsland('Copied Anonymized Text!', 'ph-check-circle', 'text-emerald-400');
+      } catch (err) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(outputEl.value);
+          showDynamicIsland('Copied Anonymized Text!', 'ph-check-circle', 'text-emerald-400');
+        }
+      }
+      window.getSelection().removeAllRanges();
+    }
+
+    function clearAllFields() {
+      document.getElementById('inputText').value = '';
+      document.getElementById('outputText').value = '';
+      processAnonymization();
+      showDynamicIsland('All Fields Cleared', 'ph-trash', 'text-rose-400');
+    }
+
+    // Initialize with pre-populated demo text so the exact transformation works immediately
+    window.addEventListener('DOMContentLoaded', () => {
+      const initialDemo = `Account Owner: hankyawsoe03@gmail.com\nRegistered Phone: 09977751766`;
+      document.getElementById('inputText').value = initialDemo;
+      processAnonymization();
+    });
+  </script>
+</body>
+</html>
